@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPTCG Sim — Unofficial FAQ</title>
+    <style>
+        /* ============================================
+           EASY CONFIG - Change these to theme your site
+           ============================================ */
+        :root {
+            --color-bg: #0f0f1a;
+            --color-surface: #1a1a2e;
+            --color-surface-hover: #222240;
+            --color-border: #2a2a4a;
+            --color-accent: #c0392b;
+            --color-accent-glow: rgba(192, 57, 43, 0.25);
+            --color-text: #e0dfe4;
+            --color-text-muted: #9896a8;
+            --color-heading: #ffffff;
+            --font-body: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --max-width: 760px;
+        }
+
+        /* ============================================
+           BASE STYLES
+           ============================================ */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        /* Subtle background texture */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 0%, var(--color-accent-glow) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ============================================
+           LAYOUT
+           ============================================ */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        /* ============================================
+           HEADER
+           ============================================ */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2.5rem 0 2rem;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--color-heading);
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--color-text-muted);
+            font-size: 1.05rem;
+        }
+
+        /* ============================================
+           SEARCH
+           ============================================ */
+        .search-box {
+            margin-bottom: 2.5rem;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.85rem 1.2rem;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            color: var(--color-text);
+            font-size: 1rem;
+            font-family: var(--font-body);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-box input::placeholder { color: var(--color-text-muted); }
+
+        .search-box input:focus {
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px var(--color-accent-glow);
+        }
+
+        /* ============================================
+           SECTION HEADINGS
+           ============================================ */
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--color-accent);
+            margin: 2.5rem 0 1rem;
+            padding-left: 0.2rem;
+        }
+
+        /* ============================================
+           FAQ ITEMS
+           ============================================ */
+        .faq-item {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            margin-bottom: 0.6rem;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .faq-item:hover { border-color: var(--color-accent); }
+
+        .faq-item.hidden { display: none; }
+
+        .faq-question {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 1.1rem 1.4rem;
+            text-align: left;
+            cursor: pointer;
+            color: var(--color-heading);
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: var(--font-body);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            transition: background 0.15s;
+        }
+
+        .faq-question:hover { background: var(--color-surface-hover); }
+
+        .faq-question::after {
+            content: '+';
+            font-size: 1.3rem;
+            font-weight: 300;
+            color: var(--color-text-muted);
+            flex-shrink: 0;
+            transition: transform 0.25s;
+        }
+
+        .faq-item.open .faq-question::after {
+            content: '−';
+            color: var(--color-accent);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .faq-answer-inner {
+            padding: 0 1.4rem 1.2rem;
+            color: var(--color-text-muted);
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
+
+        .faq-answer-inner a {
+            color: var(--color-accent);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        .faq-answer-inner code {
+            background: rgba(192, 57, 43, 0.15);
+            padding: 0.15em 0.45em;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .faq-answer-inner ul, .faq-answer-inner ol {
+            padding-left: 1.3rem;
+            margin-top: 0.5rem;
+        }
+
+        .faq-answer-inner li { margin-bottom: 0.3rem; }
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--color-border);
+            color: var(--color-text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* ============================================
+           NO RESULTS
+           ============================================ */
+        .no-results {
+            text-align: center;
+            color: var(--color-text-muted);
+            padding: 2rem;
+            display: none;
+        }
+
+        .no-results.visible { display: block; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>OPTCG Sim &mdash; Unofficial FAQ</h1>
+        <p>Community answers for the One Piece TCG Simulator</p>
+    </header>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search questions..." />
+    </div>
+
+    <!-- =============================================
+         To add a new section: copy a <h2 class="section-title"> block
+         To add a new question: copy a <div class="faq-item"> block
+         ============================================= -->
+
+    <h2 class="section-title">Download &amp; Installation</h2>
+
+    <div class="faq-item">
+        <button class="faq-question">Where can I download the sim?</button>
+        <div class="faq-answer">
+            <div class="faq-answer-inner">
+                The official site for the unofficial sim is <a href="https://optcgsim.com" target="_blank" rel="noopener">optcgsim.com</a>.
+            </div>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question">Can my device run the sim? (iOS / Android / Chromebook / Linux)</button>
+        <div class="faq-answer">
+            <div class="faq-answer-inner">
+                The sim is developed Windows-first, but it runs on most platforms:
+                <ul>
+                    <li><strong>Windows</strong> &mdash; Full support.</li>
+                    <li><strong>Android</strong> &mdash; Supported. No guarantees across every device.</li>
+                    <li><strong>Chromebook</strong> &mdash; Use the Android version.</li>
+                    <li><strong>Linux</strong> &mdash; Generally works, but your mileage may vary across distros.</li>
+                    <li><strong>iOS</strong> &mdash; Requires extra (unsupported) steps to sideload. You will need to research and follow a sideloading process on your own.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Sign-In &amp; Account</h2>
+
+    <div class="faq-item">
+        <button class="faq-question">Sign-in redirects me to "localhost" / shows an invalid URL &mdash; how do I fix it?</button>
+        <div class="faq-answer">
+            <div class="faq-answer-inner">
+                The sim does not redirect you to localhost &mdash; something on your device or network is intercepting the traffic. Common culprits:
+                <ul>
+                    <li>VPN or proxy</li>
+                    <li>Pi-hole or custom DNS</li>
+                    <li>Firewall or antivirus software</li>
+                    <li>Browser-based ad blocker</li>
+                    <li>School / work / parental content filter</li>
+                </ul>
+                Disable or whitelist the sim in whichever of these applies to you, then try again.
+            </div>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question">I'm on Android and can't sign in / can't get past the sign-in page</button>
+        <div class="faq-answer">
+            <div class="faq-answer-inner">
+                Two options:
+                <ol>
+                    <li><strong>Code-Link</strong> &mdash; If you have another device where the sim already works, use the Code-Link feature to link your account. Instructions are in the sim under the Code-Link and Help buttons.</li>
+                    <li><strong>Older version workaround</strong> &mdash; As of v1.35a, you can install <a href="https://drive.google.com/drive/folders/1u08Ilrv3GLj9hU69YMKfrHZovcyQI-am" target="_blank" rel="noopener">version 1.34b from the archive</a>, sign in on that version, then update to the latest release.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question">Can I change my username?</button>
+        <div class="faq-answer">
+            <div class="faq-answer-inner">
+                Not currently. There is no way to change your display name once set.
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Cards &amp; Decks</h2>
+
+    <div class="faq-item">
+        <button class="faq-question">Why isn't a specific card in the sim / legal in a certain format?</button>
+        <div class="faq-answer">
+            <div class="faq-answer-inner">
+                Every card has to be manually added, and the sim itself must be updated to support those cards. This takes time and effort, and very small or niche additions may not be prioritized. It's also possible the card is in the sim under a slightly different name &mdash; translated card names can differ between leaked/preview versions and the official English release.
+            </div>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question">My decks keep disappearing, or deleted decks keep coming back</button>
+        <div class="faq-answer">
+            <div class="faq-answer-inner">
+                This is almost always caused by <strong>OneDrive</strong> (or similar cloud sync) restoring files it thinks were accidentally deleted. The fix is to install the sim in a folder that is <em>not</em> being backed up or synced to the cloud.
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Online Play &amp; Lobbies</h2>
+
+    <div class="faq-item">
+        <button class="faq-question">Public lobbies show a blank page and eventually time out</button>
+        <div class="faq-answer">
+            <div class="faq-answer-inner">
+                This usually happens when you try to join a game that was already cancelled or is in progress. Try refreshing the lobby list a couple of times first to clear out stale listings before joining.
+            </div>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question">I can never start a game &mdash; the screen is mostly white and it times out even after my opponent joins</button>
+        <div class="faq-answer">
+            <div class="faq-answer-inner">
+                This is typically a network issue. Slow or unstable connections and VPNs are the most common causes. Try switching to a wired connection or disabling your VPN and see if that resolves it.
+            </div>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question">My chat messages never show up even though I'm typing</button>
+        <div class="faq-answer">
+            <div class="faq-answer-inner">
+                Either you've muted yourself, or your opponent has muted chat on their end. Some players click mute at the start of every match &mdash; there's nothing wrong on your side.
+            </div>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question">Someone was rude or intentionally ran the clock out</button>
+        <div class="faq-answer">
+            <div class="faq-answer-inner">
+                Use the <strong>Report Player</strong> button available during a match.
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Bugs &amp; Troubleshooting</h2>
+
+    <div class="faq-item">
+        <button class="faq-question">I think a card is bugged &mdash; what should I do?</button>
+        <div class="faq-answer">
+            <div class="faq-answer-inner">
+                Before reporting:
+                <ol>
+                    <li>Double-check the official card rulings &mdash; many "bugs" are actually correct rule interactions.</li>
+                    <li>Ask your opponent or the community if they've seen the same behavior.</li>
+                    <li>Check the known-bug list in the sim.</li>
+                </ol>
+                If it's a new bug, use the in-game <strong>Report Bug</strong> button. Screenshots and game logs are the most helpful things you can attach.
+            </div>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question">OPBounty isn't working / lowered my bounty / is complaining about my deck</button>
+        <div class="faq-answer">
+            <div class="faq-answer-inner">
+                OPBounty is a separate project from the sim. Most OPBounty issues can be resolved by deleting the folder at <code>%APPDATA%/Roaming/Godot/</code> or by doing a clean reinstall of OPBounty.
+            </div>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question">The text under the Western / Eastern button says I can play a set, but I can't (or vice versa)</button>
+        <div class="faq-answer">
+            <div class="faq-answer-inner">
+                Sometimes the dev forgets to update the text in certain places. The buttons themselves reflect what's actually available &mdash; ignore the description if it doesn't match. Consider <a href="https://paypal.me/maebatsu" target="_blank" rel="noopener">buying him a coffee</a>.
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Feature Requests &amp; General</h2>
+
+    <div class="faq-item">
+        <button class="faq-question">Can we get [insert feature]?</button>
+        <div class="faq-answer">
+            <div class="faq-answer-inner">
+                Maybe, but probably not. The sim is a free, fan-made passion project &mdash; the fact that it works at all is a blessing. If you've ever talked to players of any other TCG about what <em>their</em> sim experience is like, you'll appreciate what we've got here.
+            </div>
+        </div>
+    </div>
+
+    <!-- ✏️ ADD MORE SECTIONS AND QUESTIONS ABOVE THIS LINE -->
+
+    <div class="no-results" id="noResults">No questions matched your search.</div>
+
+    <footer>
+        Unofficial community FAQ &middot; Not affiliated with Bandai or the OPTCG Sim developers<br>
+        The sim itself lives at <a href="https://optcgsim.com" target="_blank" rel="noopener">optcgsim.com</a>
+    </footer>
+
+</div>
+
+<script>
+    // Toggle FAQ items open/close
+    document.querySelectorAll('.faq-question').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const item = btn.parentElement;
+            const answer = item.querySelector('.faq-answer');
+            const isOpen = item.classList.contains('open');
+
+            if (isOpen) {
+                answer.style.maxHeight = null;
+                item.classList.remove('open');
+            } else {
+                answer.style.maxHeight = answer.scrollHeight + 'px';
+                item.classList.add('open');
+            }
+        });
+    });
+
+    // Search / filter
+    const searchInput = document.getElementById('searchInput');
+    const noResults = document.getElementById('noResults');
+
+    searchInput.addEventListener('input', () => {
+        const query = searchInput.value.toLowerCase().trim();
+        const items = document.querySelectorAll('.faq-item');
+        const sections = document.querySelectorAll('.section-title');
+        let anyVisible = false;
+
+        items.forEach(item => {
+            const question = item.querySelector('.faq-question').textContent.toLowerCase();
+            const answer = item.querySelector('.faq-answer-inner').textContent.toLowerCase();
+            const match = !query || question.includes(query) || answer.includes(query);
+            item.classList.toggle('hidden', !match);
+            if (match) anyVisible = true;
+        });
+
+        // Hide section titles if all their items are hidden
+        sections.forEach(section => {
+            let next = section.nextElementSibling;
+            let sectionHasVisible = false;
+            while (next && !next.classList.contains('section-title')) {
+                if (next.classList.contains('faq-item') && !next.classList.contains('hidden')) {
+                    sectionHasVisible = true;
+                }
+                next = next.nextElementSibling;
+            }
+            section.style.display = sectionHasVisible ? '' : 'none';
+        });
+
+        noResults.classList.toggle('visible', !anyVisible);
+    });
+</script>
+
+</body>
+</html>
